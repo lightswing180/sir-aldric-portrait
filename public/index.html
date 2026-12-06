@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sir Aldric's Portrait</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=EB+Garamond:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}[hidden]{display:none!important}
+/* VOICE occasion, hushed and magical
+   IDEA a living portrait on a candlelit castle wall that talks back
+   PICTURE the framed painting itself, animated: idle loop vs talking loop
+   COLOUR night stone ground, parchment ink, candle gold accent, ember red for listening
+   TYPE IM Fell English (engraved, old-book) + EB Garamond
+   LAYOUT one screen: portrait column centred and as tall as fits, speech scroll and mic beneath; phone same order */
+:root{color-scheme:dark;--bg:#100d0b;--stone:#1c1714;--ink:#efe3c8;--dim:#b8a888;--gold:#d9a441;--ember:#e0573a;--line:#3a2f26}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 30%,#2a211a 0%,var(--bg) 70%);color:var(--ink);font:17px/1.5 "EB Garamond",Georgia,serif;overflow-x:clip}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding-block:12px 16px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:760px;margin:0 auto}
+h1{font:400 clamp(26px,4.5vw,40px)/1.05 "IM Fell English",serif;letter-spacing:-.01em;margin:0;text-align:center;color:var(--gold)}
+h1 small{display:block;font:italic 16px/1.4 "IM Fell English",serif;color:var(--dim);margin-top:4px;letter-spacing:0}
+.stage{position:relative;height:100%;min-height:300px;display:flex;justify-content:center}
+.frame{position:relative;height:100%;aspect-ratio:9/16;max-width:100%;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px #000,0 30px 60px -20px #000,0 0 90px -10px rgba(217,164,65,.25);background:var(--stone)}
+.frame video,.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s ease}
+#vTalk{opacity:0}
+.frame.talking #vTalk{opacity:1}
+.frame.listening{box-shadow:0 0 0 2px var(--ember),0 30px 60px -20px #000,0 0 90px -5px rgba(224,87,58,.45)}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;border:3px double var(--gold);border-radius:4px;background:repeating-linear-gradient(45deg,#1a1512 0 14px,#16120f 14px 28px)}
+.empty p{margin:0 0 12px;font:italic 19px/1.35 "IM Fell English",serif;color:var(--dim)}
+.drop{display:grid;gap:8px;text-align:left;font-size:15px}
+.drop label{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);padding:8px 10px;border-radius:6px;background:#0d0b09;cursor:pointer}
+.drop label.ok{border-color:var(--gold)}
+.drop input{display:none}
+.drop .st{color:var(--gold);white-space:nowrap}
+.scroll{min-height:66px;max-height:22vh;overflow-y:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 2px;font-size:17px}
+.line{margin:2px 0}
+.line b{font:400 15px "IM Fell English",serif;color:var(--gold);margin-right:6px}
+.line.you b{color:var(--dim)}
+.line.part{opacity:.65;font-style:italic}
+.hint{color:var(--dim);font-style:italic;margin:0;text-align:center}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.mic{width:76px;height:76px;border-radius:50%;border:2px solid var(--gold);background:radial-gradient(circle at 40% 35%,#3a2c1c,#140f0b);color:var(--gold);cursor:pointer;display:grid;place-items:center;flex:none}
+.mic svg{width:30px;height:30px}
+.mic:hover{background:radial-gradient(circle at 40% 35%,#4a3822,#1a130d)}
+.mic:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.mic.on{border-color:var(--ember);color:var(--ember);animation:pulse 1.4s ease-in-out infinite}
+.mic:disabled{opacity:.4;cursor:default}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(224,87,58,.18)}}
+@media(prefers-reduced-motion:reduce){.mic.on{animation:none}.frame video{transition:none}}
+form{display:flex;gap:8px;flex:1 1 260px}
+input[type=text]{flex:1;font:16px "EB Garamond",serif;padding:10px 12px;border-radius:6px;border:1px solid var(--line);background:#0d0b09;color:var(--ink)}
+button.small,select{font:15px "EB Garamond",serif;padding:9px 12px;border-radius:6px;border:1px solid var(--line);background:#1a1411;color:var(--ink);cursor:pointer}
+.status{width:100%;text-align:center;font-size:14px;color:var(--dim);min-height:1.4em;margin:0}
+</style>
+</head>
+<body>
+
+
+<div class="app">
+  <h1>Sir Aldric<small>Speak, and the portrait shall answer</small></h1>
+
+  <div class="stage">
+    <div class="frame" id="frame">
+      <img id="still" alt="" hidden>
+      <video id="vIdle" muted loop playsinline autoplay hidden></video>
+      <video id="vTalk" muted loop playsinline autoplay hidden></video>
+      <div class="empty" id="empty">
+        <div>
+          <p id="emptyMsg">The frame is empty. Hang the painting by adding its three files.</p>
+                  </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="scroll" id="log" aria-live="polite">
+      <p class="hint" id="hint">Tap the candle-gold button and greet him. He answers aloud.</p>
+    </div>
+    <div class="bar" style="margin-top:10px">
+      <button class="mic" id="mic" aria-label="Talk to Sir Aldric">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+      <form id="f"><input type="text" id="t" placeholder="…or write to him" autocomplete="off"><button class="small">Send</button></form>
+      <select id="voice" aria-label="Voice"></select>
+      <p class="status" id="status"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const frame=$('frame'), vIdle=$('vIdle'), vTalk=$('vTalk'), still=$('still'), log=$('log'), mic=$('mic'), status=$('status');
+let history=[], busy=false, partialEl=null;
+
+const say = (who, text, cls) => { $('hint')?.remove(); const p=document.createElement('p'); p.className='line '+(cls||''); const b=document.createElement('b'); b.textContent=who; p.append(b, document.createTextNode(text)); log.append(p); log.scrollTop=log.scrollHeight; return p; };
+const setStatus = s => status.textContent=s;
+
+// ---- media (local files in /media) ----
+$('empty').hidden=true;
+still.src='media/aldric_portrait.jpg'; still.hidden=false;
+vIdle.src='media/aldric_idle.mp4'; vIdle.hidden=false;
+vTalk.src='media/aldric_talk.mp4'; vTalk.hidden=false;
+vIdle.play().catch(()=>{}); vTalk.play().catch(()=>{});
+
+function talking(on){ frame.classList.toggle('talking',on); if(on){ vTalk.currentTime=0; vTalk.play().catch(()=>{}); } }
+
+// ---- speaking: browser voice (free). Swap for ElevenLabs etc. later ----
+const synth = window.speechSynthesis;
+let voices=[];
+function loadVoices(){
+  voices = synth ? synth.getVoices().filter(v=>/^en/i.test(v.lang)) : [];
+  const sel=$('voice'); sel.innerHTML='';
+  const pref = voices.slice().sort((a,b)=>score(b)-score(a));
+  pref.forEach((v,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent='Voice: '+v.name; sel.append(o); });
+  voices=pref;
+}
+function score(v){ let s=0; if(/GB|UK|British/i.test(v.lang+v.name)) s+=3; if(/male|george|daniel|arthur|ryan|guy|david/i.test(v.name)) s+=2; if(/natural|online/i.test(v.name)) s+=2; return s; }
+if(synth){ loadVoices(); synth.onvoiceschanged=loadVoices; }
+function speak(text){
+  if(!synth){ talking(true); setTimeout(()=>talking(false), Math.min(9000, 400+text.length*55)); return; }
+  synth.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  const v=voices[+$('voice').value]; if(v) u.voice=v;
+  u.rate=0.9; u.pitch=0.7;
+  u.onstart=()=>talking(true); u.onend=()=>talking(false); u.onerror=()=>talking(false);
+  synth.speak(u);
+}
+
+// ---- thinking: local server -> Claude API ----
+async function ask(text){
+  text=text.trim(); if(!text || busy) return;
+  busy=true; mic.disabled=true; say('You', text, 'you');
+  history.push({role:'user', content:text}); history=history.slice(-11);
+  setStatus('Sir Aldric is pondering…');
+  const ctl=new AbortController(); const tmo=setTimeout(()=>ctl.abort(),45000);
+  try{
+    const r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:history}),signal:ctl.signal});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error||('Server error '+r.status));
+    const reply=(d.text||'').replace(/\*[^*]*\*/g,'').trim() || 'Hmm, the paint has dried on my tongue. Ask again?';
+    history.push({role:'assistant',content:reply});
+    say('Sir Aldric', reply); setStatus('');
+    speak(reply);
+  }catch(e){
+    history.pop();
+    setStatus(ctl.signal.aborted ? 'He took too long to answer. Try again.' : 'The enchantment faltered: '+e.message);
+  }
+  clearTimeout(tmo); busy=false; mic.disabled=false;
+}
+
+// ---- listening: browser speech recognition (Chrome / Edge) ----
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec=null, heard='', listening=false;
+if(SR){
+  rec=new SR(); rec.lang='en-US'; rec.continuous=true; rec.interimResults=true;
+  rec.onresult=e=>{
+    let interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){ const t=e.results[i][0].transcript; if(e.results[i].isFinal) heard+=t+' '; else interim+=t; }
+    if(!partialEl) partialEl=say('You','','you part');
+    partialEl.lastChild.textContent=(heard+interim).trim();
+  };
+  rec.onstart=()=>{ listening=true; mic.classList.add('on'); frame.classList.add('listening'); setStatus('Listening… tap again when you are done.'); };
+  rec.onerror=e=>{ setStatus(e.error==='not-allowed'?'Microphone was blocked. Allow it in the browser, or type below.':'Listening error: '+e.error); };
+  rec.onend=()=>{
+    listening=false; mic.classList.remove('on'); frame.classList.remove('listening');
+    const h=(partialEl?partialEl.lastChild.textContent:heard).trim();
+    if(partialEl){ partialEl.remove(); partialEl=null; } heard='';
+    if(h) ask(h); else setStatus('');
+  };
+}
+mic.onclick=()=>{
+  if(!rec){ setStatus('Voice input needs Chrome or Edge. You can type below.'); $('t').focus(); return; }
+  if(listening){ rec.stop(); return; }
+  if(synth) synth.cancel();
+  heard=''; try{ rec.start(); }catch(e){}
+};
+$('f').onsubmit = e => { e.preventDefault(); const v=$('t').value; $('t').value=''; ask(v); };
+}
+</script>
+
+</body>
+</html>

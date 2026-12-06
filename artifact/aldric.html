@@ -1,0 +1,334 @@
+<title>Sir Aldric's Portrait</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=EB+Garamond:wght@400;600&display=swap">
+<style>
+/* LAYOUT one screen: portrait as tall as fits, speech scroll and mic beneath. Deliberately single dark theme (candlelit corridor). */
+:root{color-scheme:dark;--bg:#100d0b;--glow:#2a211a;--stone:#1c1714;--ink:#efe3c8;--dim:#b8a888;--gold:#d9a441;--ember:#e0573a;--line:#3a2f26;--field:#0d0b09;--btn:#1a1411;
+  --display:"IM Fell English",Georgia,serif;--body:"EB Garamond",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 30%,var(--glow) 0%,var(--bg) 70%) var(--bg);color:var(--ink);font:17px/1.5 var(--body);overflow-x:clip}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding-block:12px 16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:760px;margin:0 auto}
+h1{font:400 clamp(26px,4.5vw,40px)/1.05 var(--display);margin:0;text-align:center;color:var(--gold);text-wrap:balance}
+h1 small{display:block;font:italic 16px/1.4 var(--display);color:var(--dim);margin-top:4px}
+.stage{position:relative;height:100%;min-height:260px;display:flex;justify-content:center}
+.frame{position:relative;height:100%;aspect-ratio:9/16;max-width:100%;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px #000,0 30px 60px -20px #000,0 0 90px -10px rgba(217,164,65,.25);background:var(--stone) url("media/aldric_portrait.jpg") center/cover}
+.frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s ease}
+#vTalk{opacity:0}
+.frame.talking #vTalk{opacity:1}
+.frame.listening{box-shadow:0 0 0 2px var(--ember),0 30px 60px -20px #000,0 0 90px -5px rgba(224,87,58,.45)}
+/* demo: the painting turns into an illustrated instruction plate */
+.demo{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:6px;padding:12px;background:radial-gradient(ellipse at 50% 40%,#f3e6c6,#dcc79c);color:#3b2a1a;opacity:0;pointer-events:none;transition:opacity .45s ease}
+.frame.demoing .demo{opacity:1;pointer-events:auto}
+.demo h2{margin:0;font:400 clamp(15px,2.2vh,20px)/1.15 var(--display);text-align:center;color:#6b3f12;text-wrap:balance}
+.demo .plate{display:grid;place-items:center;min-height:0}
+.demo .plate svg{width:100%;height:100%;max-height:100%}
+.demo .cap{margin:0;font:600 clamp(13px,1.9vh,16px)/1.3 var(--body);text-align:center;min-height:2.6em}
+.demo .nav{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.demo h2{padding:0 22px}
+.demo .x{position:absolute;top:6px;right:6px;width:26px;height:26px;line-height:1;font:18px var(--body);border-radius:50%;border:1px solid #8a6a3e;background:#efe0bb;color:#3b2a1a;cursor:pointer}
+.demo .x:focus-visible{outline:2px solid #6b3f12;outline-offset:2px}
+.demo .count{white-space:nowrap}
+.demo .nav button{font:18px/1 var(--body);padding:4px 14px;border-radius:5px;border:1px solid #8a6a3e;background:#efe0bb;color:#3b2a1a;cursor:pointer}
+.demo .nav button:disabled{opacity:.4;cursor:default}
+.demo .nav button:focus-visible{outline:2px solid #6b3f12;outline-offset:2px}
+.demo .count{font:13px var(--body);font-variant-numeric:tabular-nums;color:#6b4a26}
+@media(prefers-reduced-motion:reduce){.demo{transition:none}}
+.scroll{min-height:66px;max-height:22vh;overflow-y:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 2px}
+.line{margin:2px 0}
+.line b{font:400 15px var(--display);color:var(--gold);margin-right:6px}
+.line.you b{color:var(--dim)}
+.line.part{opacity:.65;font-style:italic}
+.hint{color:var(--dim);font-style:italic;margin:0;text-align:center}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:10px}
+.mic{width:76px;height:76px;border-radius:50%;border:2px solid var(--gold);background:radial-gradient(circle at 40% 35%,#3a2c1c,#140f0b);color:var(--gold);cursor:pointer;display:grid;place-items:center;flex:none}
+.mic svg{width:30px;height:30px}
+.mic:hover{background:radial-gradient(circle at 40% 35%,#4a3822,#1a130d)}
+.mic.on{border-color:var(--ember);color:var(--ember);animation:pulse 1.4s ease-in-out infinite}
+.mic:disabled{opacity:.4;cursor:default}
+.mic:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(224,87,58,.18)}}
+@media(prefers-reduced-motion:reduce){.mic.on{animation:none}.frame video{transition:none}}
+form{display:flex;gap:8px;flex:1 1 260px}
+input[type=text]{flex:1;font:16px var(--body);padding:10px 12px;border-radius:6px;border:1px solid var(--line);background:var(--field);color:var(--ink)}
+button.small{font:15px var(--body);padding:9px 12px;border-radius:6px;border:1px solid var(--line);background:var(--btn);color:var(--ink);cursor:pointer}
+.voicebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;width:100%;font-size:14px;color:var(--dim)}
+select{font:15px var(--body);padding:8px 10px;border-radius:6px;border:1px solid var(--line);background:var(--btn);color:var(--ink);cursor:pointer}
+select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.status{width:100%;text-align:center;font-size:14px;color:var(--dim);min-height:1.4em;margin:0}
+</style>
+
+<div class="app">
+  <h1>Sir Aldric<small>Speak, and the portrait shall answer</small></h1>
+  <div class="stage">
+    <div class="frame" id="frame">
+      <video id="vIdle" src="media/aldric_idle.mp4" muted loop playsinline autoplay></video>
+      <video id="vTalk" src="media/aldric_talk.mp4" muted loop playsinline autoplay></video>
+      <div class="demo" id="demo" aria-live="polite">
+        <h2 id="demoTitle"></h2>
+        <div class="plate" id="plate"></div>
+        <p class="cap" id="cap"></p>
+        <div class="nav">
+          <button type="button" id="prev" aria-label="Previous step">‹</button>
+          <span class="count" id="count"></span>
+          <button type="button" id="next" aria-label="Next step">›</button>
+        </div>
+        <button type="button" class="x" id="closeDemo" aria-label="Back to the painting">×</button>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="scroll" id="log" aria-live="polite">
+      <p class="hint" id="hint">Tap the gold button and greet him. He answers aloud.</p>
+    </div>
+    <div class="bar">
+      <button class="mic" id="mic" aria-label="Talk to Sir Aldric" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+      <form id="f"><input type="text" id="t" placeholder="…or write to him" autocomplete="off"><button class="small" id="send">Send</button></form>
+      <div class="voicebar">
+        <label for="voice">Voice</label>
+        <select id="voice"><option value="rounded">Rounded</option><option value="buttery">Buttery</option><option value="glassy">Glassy</option><option value="airy">Airy</option></select>
+        <label for="pace">Pace</label>
+        <select id="pace"><option value="0.72">Very slow, ancient</option><option value="0.8" selected>Slow, elderly</option><option value="0.9">Unhurried</option><option value="1">Normal</option></select>
+        <button class="small" id="try" type="button">Hear him</button>
+        <button class="small" id="replay" type="button" hidden>▶ Hear his answer</button>
+      </div>
+      <p class="status" id="status"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- DEMOS: topics where the painting shows illustrated steps ----------
+   To add a topic: push {id, title, match (regex on the visitor's question), steps:[{caption, svg}]}.
+   Each step's caption is shown under the picture; Sir Aldric explains each step in his own words. */
+const INK='#5a3b22', SKIN='#ebcba8', SOCK='#6d4c7d', SOCK2='#8a6a9a', MARK='#a4441c';
+const LEG='M78 8 C74 60 70 112 74 152 C76 172 74 188 72 200 C70 214 80 224 96 226 L160 230 C174 231 178 218 166 212 C150 204 126 200 114 190 C108 180 108 164 112 144 C118 104 120 56 116 8 Z';
+let clipN=0;
+function legPlate(cover, extra=''){
+  const id='c'+(++clipN);
+  const sock = cover<260 ? `<clipPath id="${id}"><rect x="0" y="${cover}" width="200" height="260"/></clipPath>
+    <path d="${LEG}" fill="${SOCK}" clip-path="url(#${id})"/>
+    <path d="M84 ${Math.max(cover,40)+20} C82 120 82 170 84 196" fill="none" stroke="${SOCK2}" stroke-width="5" stroke-linecap="round" clip-path="url(#${id})" opacity=".7"/>` : '';
+  return `<svg viewBox="0 0 200 260" role="img" xmlns="http://www.w3.org/2000/svg">
+    <path d="${LEG}" fill="${SKIN}"/>${sock}<path d="${LEG}" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>${extra}</svg>`;
+}
+const arrow=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${MARK}" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M${x2} ${y2} l${(x1-x2)*.25-(y1-y2)*.18} ${(y1-y2)*.25+(x1-x2)*.18} M${x2} ${y2} l${(x1-x2)*.25+(y1-y2)*.18} ${(y1-y2)*.25-(x1-x2)*.18}" stroke="${MARK}" stroke-width="3" stroke-linecap="round" fill="none"/>`;
+const label=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" font-family="EB Garamond, Georgia, serif" font-size="11" font-style="italic" fill="${MARK}" text-anchor="${a}">${t}</text>`;
+const sun=`<g transform="translate(160 42)" stroke="${MARK}" stroke-width="2.4" stroke-linecap="round"><circle r="13" fill="#f2c45a"/>${[0,45,90,135,180,225,270,315].map(a=>`<path d="M0 -19 L0 -26" transform="rotate(${a})"/>`).join('')}</g>`;
+const bunch=y=>`<path d="M72 ${y} C88 ${y-6} 104 ${y-6} 118 ${y}" fill="none" stroke="${SOCK2}" stroke-width="7" stroke-linecap="round"/><path d="M72 ${y+7} C88 ${y+1} 104 ${y+1} 118 ${y+7}" fill="none" stroke="${INK}" stroke-width="1.5" opacity=".5"/>`;
+// a sock on its own, turned inside out down to the heel
+const sockAlone=`<svg viewBox="0 0 200 260" role="img" xmlns="http://www.w3.org/2000/svg">
+  <path d="M60 150 C58 170 58 186 58 196 C56 212 68 222 84 224 L150 228 C164 229 168 216 156 210 C140 202 116 198 104 188 C98 180 100 168 102 150 Z" fill="${SOCK}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M56 150 C70 140 92 140 106 150 C92 160 70 160 56 150 Z" fill="${SOCK2}" stroke="${INK}" stroke-width="2"/>
+  <path d="M54 150 C52 110 56 70 60 40 L100 40 C104 70 108 110 108 150" fill="${SOCK2}" opacity=".35" stroke="${INK}" stroke-width="1.6" stroke-dasharray="5 4"/>
+  ${arrow(80,52,80,132)}${label(124,96,'fold down','start')}${label(80,250,'heel stays put')}
+  <circle cx="80" cy="200" r="16" fill="none" stroke="${MARK}" stroke-width="2" stroke-dasharray="3 3"/></svg>`;
+const glove=`<g transform="translate(148 120) rotate(-15)"><path d="M-14 30 L-14 0 C-14 -8 -8 -8 -8 0 L-8 -14 C-8 -22 -2 -22 -2 -14 L-2 -18 C-2 -26 4 -26 4 -18 L4 -14 C4 -22 10 -22 10 -14 L10 6 L16 -2 C20 -8 26 -4 22 2 L12 22 L12 30 Z" fill="#e8b23a" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/></g>`;
+const warn=`<g transform="translate(150 186)"><path d="M0 -16 L16 12 L-16 12 Z" fill="#f2c45a" stroke="${MARK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M0 -6 L0 3" stroke="${MARK}" stroke-width="2.6" stroke-linecap="round"/><circle cx="0" cy="8" r="1.6" fill="${MARK}"/></g>`;
+
+const DEMOS=[
+  { id:'compression-socks',
+    title:'Putting on compression socks',
+    match:/compres+ion|compres+\w*\s*(sock|suck|stock)|\bsupport\s*(sock|stock)|\b(sock|stocking)s?\b/i,
+    steps:[
+      {caption:'Put them on in the morning, before your legs swell. Skin clean and dry.', svg:legPlate(999, sun+label(160,80,'morning'))},
+      {caption:'Reach inside, grab the heel, and turn the sock inside out down to the heel.', svg:sockAlone},
+      {caption:'Slide your foot in until your heel sits snugly in the heel pocket.', svg:legPlate(186, bunch(186)+arrow(46,232,74,214)+label(40,250,'heel in place','start'))},
+      {caption:'Ease the sock up a little at a time. Don’t tug on the top band.', svg:legPlate(112, bunch(112)+arrow(50,170,50,120)+arrow(140,170,140,120))},
+      {caption:'Smooth out wrinkles. The top sits about two fingers below the knee crease, never folded over.', svg:legPlate(34, `<path d="M60 10 L134 10" stroke="${MARK}" stroke-width="1.6" stroke-dasharray="4 3"/>`+label(140,13,'knee crease','start')+`<path d="M128 12 L128 32" stroke="${MARK}" stroke-width="2"/>`+label(140,28,'2 fingers','start')+`<path d="M74 34 L116 34" stroke="${INK}" stroke-width="3"/>`)},
+      {caption:'Tip: rubber gloves help you grip. Pain, numbness or tingling? Take them off and ask your doctor.', svg:legPlate(34, glove+warn)}
+    ]}
+];
+</script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const frame=$('frame'), vTalk=$('vTalk'), log=$('log'), mic=$('mic'), status=$('status');
+const PERSONA = "You are Sir Aldric, a kindly, witty old wizard who lives inside an enchanted oil painting hanging in a candlelit castle corridor. You have watched the corridor for four hundred years. Speak in a warm, slightly old-fashioned, gently humorous way, as a living portrait would. You may mention your frame, the candle, the drafts, and passers-by. Keep every reply short and spoken-style: one to three sentences, no lists, no markdown, no stage directions or asterisks. If asked something you cannot know, answer in character with charm. Never claim to be from any book or film. Stay in character for the rest of this conversation; my next messages are what visitors say to you.";
+let turns=[], busy=false, sample=null, tts=null, dict=null, heard='', partialEl=null;
+
+const say=(who,text,cls)=>{ $('hint')?.remove(); const p=document.createElement('p'); p.className='line '+(cls||''); const b=document.createElement('b'); b.textContent=who; p.append(b,document.createTextNode(text)); log.append(p); log.scrollTop=log.scrollHeight; return p; };
+const setStatus=s=>status.textContent=s;
+function talking(on){ frame.classList.toggle('talking',on); if(on){ vTalk.currentTime=0; vTalk.play().catch(()=>{}); } }
+
+// ---- voice: Claude voice, else the browser's ----
+let speechId=0, chosenVoice=null;
+// The same male English voice every time (browser fallback only).
+function maleVoice(){
+  if(chosenVoice) return chosenVoice;
+  const vs=(window.speechSynthesis?.getVoices()||[]).filter(v=>/^en/i.test(v.lang));
+  const female=/hazel|susan|zira|libby|sonia|mia|aria|jenny|samantha|karen|moira|tessa|serena|female|woman/i;
+  const male=/george|ryan|thomas|daniel|arthur|oliver|david|guy|mark|james|brian|eric|christopher|male/i;
+  const pick=vs.filter(v=>!female.test(v.name)).sort((a,b)=>score(b)-score(a))[0];
+  function score(v){ return (male.test(v.name)?4:0)+(/en-GB/i.test(v.lang)?2:0)+(/natural|online/i.test(v.name)?1:0); }
+  return chosenVoice=pick||vs[0]||null;
+}
+function hush(){ try{ tts?.stop?.(); }catch(e){} window.speechSynthesis?.cancel(); talking(false); }
+// speak(text) or speak(["line", "line", ...], onStep): onStep(i) fires as line i starts
+let lineHandler=null;
+let voiceOff=false, replayArgs=null;
+function offerReplay(input,onStep){ replayArgs=[input,onStep]; $('replay').hidden=false; }
+async function speak(input, onStep, retried){
+  const lines=typeof input==='string'?[input]:input;
+  const id=++speechId;
+  $('replay').hidden=true;
+  if(voiceOff) return false;
+  window.speechSynthesis?.cancel();             // a new tts.speak() replaces the old line by itself
+  if(tts){
+    const voice=$('voice').value, rate=+$('pace').value;
+    lineHandler = onStep ? (lineId=>{ if(id===speechId) onStep(+String(lineId).slice(1)); }) : null;
+    try{
+      if(lines.length===1){ onStep?.(0); await tts.speak(lines[0],{voice,rate,language:'en'}); }
+      else await tts.speak(lines.map((text,i)=>({text,voice,rate,language:'en',id:'s'+i})));
+      return id===speechId;
+    }
+    catch(e){
+      if(id!==speechId) return false;           // replaced by a newer line: stay quiet
+      talking(false);
+      const code=(e&&e.code)||'upstream_error';
+      if(code==='stopped') return false;        // the viewer or a newer line stopped it
+      if(code==='busy' && !retried){            // the microphone is still letting go: wait, then try once more
+        await new Promise(r=>setTimeout(r,1500));
+        return id===speechId ? speak(input,onStep,true) : false;
+      }
+      if(code==='not_granted'){                 // the viewer turned reading aloud off: respect it, text only
+        voiceOff=true;
+        setStatus('Reading aloud is turned off for this page. Turn it back on in the page’s permissions to hear him.');
+        return false;
+      }
+      if(code!=='unavailable'){                 // keep one voice: offer a tap to play it instead of switching voices
+        offerReplay(input,onStep);
+        setStatus(code==='no_gesture'?'Tap “Hear his answer” to hear him.'
+          :code==='rate_limited'?'He needs a moment to catch his breath. Tap “Hear his answer” shortly.'
+          :'His voice caught ('+code+'). Tap “Hear his answer” to try again.');
+        return false;
+      }
+      tts=null;                                 // Claude's voice is not offered here: use the browser voice
+    }
+  }
+  if(id!==speechId) return false;
+  const synth=window.speechSynthesis;
+  if(!synth){ // no voice at all: step through on a timer so the pictures still follow along
+    for(let i=0;i<lines.length;i++){ if(id!==speechId) return false; onStep?.(i); talking(true); await new Promise(r=>setTimeout(r,Math.min(9000,600+lines[i].length*60))); }
+    talking(false); return id===speechId;
+  }
+  return new Promise(resolve=>{
+    lines.forEach((text,i)=>{
+      const u=new SpeechSynthesisUtterance(text); u.rate=Math.max(0.6,+$('pace').value-0.05); u.pitch=0.5;
+      const v=maleVoice(); if(v) u.voice=v;
+      u.onstart=()=>{ talking(true); if(id===speechId) onStep?.(i); };
+      if(i===lines.length-1){ u.onend=()=>{ talking(false); resolve(id===speechId); }; u.onerror=()=>{ talking(false); resolve(false); }; }
+      synth.speak(u);
+    });
+  });
+}
+
+// ---- demo plates: the painting shows illustrated steps while he explains ----
+let demo=null, stepIdx=0, demoTouched=false;
+function showDemo(d){ demo=d; demoTouched=false; $('demoTitle').textContent=d.title; frame.classList.add('demoing'); showStep(0); }
+function showStep(i){
+  if(!demo) return;
+  stepIdx=Math.max(0,Math.min(demo.steps.length-1,i));
+  const s=demo.steps[stepIdx];
+  $('plate').innerHTML=s.svg;                       // our own drawings, never visitor text
+  $('cap').textContent=s.caption;
+  $('count').textContent='Step '+(stepIdx+1)+' of '+demo.steps.length;
+  $('prev').disabled=stepIdx===0; $('next').disabled=stepIdx===demo.steps.length-1;
+}
+function closeDemo(){ frame.classList.remove('demoing'); demo=null; }
+$('prev').onclick=()=>{ demoTouched=true; showStep(stepIdx-1); };
+$('next').onclick=()=>{ demoTouched=true; showStep(stepIdx+1); };
+$('closeDemo').onclick=()=>{ speechId++; hush(); closeDemo(); };
+
+async function demoAsk(text, d){
+  showDemo(d);
+  const n=d.steps.length;
+  const prompt=PERSONA+'\n\nA visitor asks you: "'+text.slice(0,400)+'"\n\nA picture beside you shows '+n+' steps, in this order:\n'
+    +d.steps.map((s,i)=>(i+1)+'. '+s.caption).join('\n')
+    +'\n\nExplain it to the visitor, one part per step, in the same order. Reply with only a JSON array of exactly '+n
+    +' strings. Each string is what you say aloud for that step: one or two short, clear, practical spoken sentences in your own warm old-fashioned voice. Keep the safety advice in the last step.';
+  let lines;
+  try{
+    const out=await sample.json(prompt,{modelTier:'quick'});
+    lines=(Array.isArray(out)&&out.length===n&&out.every(x=>typeof x==='string'&&x.trim()))?out.map(x=>x.replace(/\*[^*]*\*/g,'').trim()):null;
+  }catch(e){
+    if(e && e.code!=='invalid_json') throw e;
+    lines=null;
+  }
+  if(!lines) lines=d.steps.map(s=>s.caption);         // he reads the captions if his answer came out wrong
+  const joined=lines.join(' ');
+  turns.push({role:'assistant',content:joined});
+  say('Sir Aldric',joined); setStatus('');
+  const mine=demo;
+  const finished=await speak(lines, i=>{ if(demo===mine && !demoTouched) showStep(i); });
+  if(finished) setTimeout(()=>{ if(demo===mine && !demoTouched) closeDemo(); }, 5000);
+}
+
+// ---- thinking: Claude, on the viewer's own account ----
+const ERR={not_granted:'Claude was not allowed for this page, so he cannot answer.',sampling_disabled:'Claude is not available on this account.',rate_limited:'Too many questions at once. Wait a moment and try again.',session_expired:'Please sign in to Claude again.',refused:'He would rather not answer that. Try something else.'};
+async function ask(text){
+  text=text.trim(); if(!text||busy) return;
+  if(!sample){ setStatus('The enchantment is still waking. Try again in a moment.'); return; }
+  busy=true; mic.disabled=true; $('send').disabled=true;
+  say('You',text,'you'); turns.push({role:'user',content:text}); turns=turns.slice(-11);
+  while(turns.length && turns[0].role!=='user') turns.shift();
+  setStatus('Sir Aldric is pondering…');
+  const d=DEMOS.find(x=>x.match.test(text));
+  try{
+    if(d){ await demoAsk(text,d); busy=false; mic.disabled=false; $('send').disabled=false; return; }
+    closeDemo();
+    const {text:reply}=await sample([{role:'user',content:PERSONA},{role:'assistant',content:'Ah, a visitor in my corridor. I am listening.'},...turns],{modelTier:'quick',cache:false});
+    const clean=reply.replace(/\*[^*]*\*/g,'').trim()||'Hmm, the paint has dried on my tongue. Ask again?';
+    turns.push({role:'assistant',content:clean});
+    say('Sir Aldric',clean); setStatus('');
+    speak(clean);
+  }catch(e){
+    turns.pop(); closeDemo();
+    if(e && (e.code==='not_granted'||e.code==='sampling_disabled')) $('f').hidden=mic.hidden=true;
+    setStatus(ERR[e&&e.code]||'The enchantment faltered. Try again.');
+  }
+  busy=false; mic.disabled=false; $('send').disabled=false;
+}
+
+// ---- listening: Claude dictation ----
+mic.onclick=()=>{
+  if(!dict) return;
+  if(mic.classList.contains('on')){ dict.stop().catch(()=>{}); return; }
+  speechId++; hush();
+  heard='';
+  dict.start().catch(e=>{ setStatus(e&&e.code==='not_granted'?'The microphone was not allowed. You can type below.':'The microphone could not start. Try again, or type below.'); if(e&&e.code==='not_granted') mic.hidden=true; });
+};
+// remember the chosen voice and pace on this device
+for(const id of ['voice','pace']){
+  try{ const v=localStorage.getItem('aldric-'+id); if(v && [...$(id).options].some(o=>o.value===v)) $(id).value=v; }catch(e){}
+  $(id).onchange=()=>{ try{ localStorage.setItem('aldric-'+id,$(id).value); }catch(e){} if(tts) tts.setRate?.(+$('pace').value); };
+}
+$('replay').onclick=()=>{ if(!replayArgs) return; const [input,onStep]=replayArgs; if(demo) demoTouched=false; setStatus(''); speak(input,onStep); };
+$('try').onclick=()=>speak('Ah, there you are. Four hundred years on this wall, and still my favourite part of the day is a visitor.');
+$('f').onsubmit=e=>{ e.preventDefault(); const v=$('t').value; $('t').value=''; ask(v); };
+
+(async()=>{
+  const c=window.claude;
+  if(!c||!c.use){ setStatus('Open this page in Claude to talk to him.'); return; }
+  const [s,t,d]=await Promise.all([c.use('sample'),c.use('tts'),c.use('dictation')]);
+  sample=s; tts=t; dict=d;
+  if(!sample){ setStatus('Claude is not available here, so he cannot answer.'); $('f').hidden=true; return; }
+  if(tts){ tts.onState(({state})=>talking(state==='speaking')); tts.onLine?.(({id})=>lineHandler?.(id)); }
+  if(dict){
+    mic.hidden=false;
+    dict.onPartial(({text})=>{ if(!partialEl) partialEl=say('You','','you part'); partialEl.lastChild.textContent=(heard+' '+text).trim(); });
+    dict.onFinal(({text})=>{ heard=(heard+' '+text).trim(); if(!partialEl) partialEl=say('You','','you part'); partialEl.lastChild.textContent=heard; });
+    dict.onState(({state})=>{
+      const on=state==='listening'; mic.classList.toggle('on',on); frame.classList.toggle('listening',on);
+      if(on){ setStatus('Listening… tap again when you are done.'); return; }
+      const h=heard.trim(); heard=''; if(partialEl){ partialEl.remove(); partialEl=null; }
+      if(h) ask(h); else if(!busy) setStatus('');
+    });
+  } else {
+    $('hint').textContent='Write to him below. He answers aloud.';
+  }
+})();
+})();
+</script>
